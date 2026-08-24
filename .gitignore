@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Runtime data
+backups/*
+!backups/.gitkeep
+reports/*.xlsx
+photos/**/*.jpg
+photos/**/*.jpeg
+photos/**/*.png
+!photos/.gitkeep
+*.json.tmp
+*.json.corrupt
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

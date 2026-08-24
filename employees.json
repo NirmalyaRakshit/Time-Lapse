@@ -1,0 +1,20 @@
+[
+  {
+    "id": "EMP001",
+    "name": "Employee 1",
+    "status": "active",
+    "joining_date": "2026-01-15"
+  },
+  {
+    "id": "EMP002",
+    "name": "Employee 2",
+    "status": "active",
+    "joining_date": "2026-02-01"
+  },
+  {
+    "id": "EMP003",
+    "name": "Employee 3",
+    "status": "active",
+    "joining_date": "2026-03-10"
+  }
+]

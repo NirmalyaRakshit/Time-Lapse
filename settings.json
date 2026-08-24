@@ -1,0 +1,8 @@
+{
+  "restaurant_name": "Harbor & Hearth",
+  "admin_username": "admin",
+  "admin_password": "admin123",
+  "late_threshold": "09:30:00",
+  "work_start": "09:00:00",
+  "theme": "light"
+}
