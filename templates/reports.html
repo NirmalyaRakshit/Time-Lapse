@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Reports · {{ restaurant_name }}{% endblock %}
+{% block body_class %}page-admin{% endblock %}
+
+{% block content %}
+{% include "partials/admin_nav.html" %}
+
+<main class="admin-main">
+  <header class="admin-header">
+    <div>
+      <h1 class="admin-title">Reports</h1>
+      <p class="admin-sub">Monthly totals and weekly presence grid.</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-secondary" href="{{ url_for('export_excel', month=month) }}">Download Excel</a>
+      <button type="button" class="btn btn-ghost" onclick="window.print()">Print</button>
+    </div>
+  </header>
+
+  <section class="panel print-area">
+    <div class="section-head">
+      <h2 class="panel-title">Monthly Report</h2>
+      <form method="get" class="inline-form">
+        <input type="hidden" name="week_start" value="{{ week_start }}" />
+        <label class="field-label" for="month">Month</label>
+        <input class="input-lg" type="month" id="month" name="month" value="{{ month }}" />
+        <button type="submit" class="btn btn-primary">Load</button>
+      </form>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Present Days</th>
+            <th>Absent Days</th>
+            <th>Total Hours</th>
+            <th>Average Hours</th>
+            <th>Late Count</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in monthly %}
+            <tr>
+              <td>{{ row.employee }}{% if row.status != 'active' %} <span class="badge badge-inactive">inactive</span>{% endif %}</td>
+              <td>{{ row.present_days }}</td>
+              <td>{{ row.absent_days }}</td>
+              <td>{{ row.total_hours }}</td>
+              <td>{{ row.average_hours }}</td>
+              <td>{{ row.late_count }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="muted">No data for this month.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel print-area">
+    <div class="section-head">
+      <h2 class="panel-title">Weekly Report</h2>
+      <form method="get" class="inline-form">
+        <input type="hidden" name="month" value="{{ month }}" />
+        <label class="field-label" for="week_start">Week of</label>
+        <input class="input-lg" type="date" id="week_start" name="week_start" value="{{ week_start }}" />
+        <button type="submit" class="btn btn-primary">Load</button>
+      </form>
+    </div>
+    <p class="admin-sub">Week starting {{ week_start }} (Monday)</p>
+    <div class="table-wrap">
+      <table class="data-table weekly-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            {% for i in range(weekly.labels|length) %}
+              <th>{{ weekly.labels[i] }}<br /><span class="th-sub">{{ weekly.dates[i][5:] }}</span></th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in weekly.rows %}
+            <tr>
+              <td>{{ row.employee }}</td>
+              {% for cell in row.days %}
+                <td class="cell-{{ cell|lower }}">{{ cell }}</td>
+              {% endfor %}
+            </tr>
+          {% else %}
+            <tr><td colspan="8" class="muted">No active employees.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}

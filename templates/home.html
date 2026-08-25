@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ restaurant_name }} · Attendance{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+<div class="home-shell">
+  <div class="home-atmosphere" aria-hidden="true"></div>
+
+  <header class="home-brand">
+    <p class="brand-mark">{{ restaurant_name }}</p>
+    <p class="brand-sub">Staff Attendance</p>
+  </header>
+
+  <main class="home-main">
+    <div class="home-clock-block">
+      <p class="home-date" id="live-date">—</p>
+      <p class="home-time" id="live-time">—:—:—</p>
+    </div>
+
+    <label class="field-label" for="employee-select">Employee</label>
+    <select id="employee-select" class="select-lg" aria-label="Select employee">
+      <option value="">Select your name</option>
+      {% for emp in employees %}
+        <option value="{{ emp.name }}">{{ emp.name }}</option>
+      {% endfor %}
+    </select>
+
+    <div class="home-actions">
+      <button type="button" class="btn btn-primary btn-xl" id="btn-clock-in">Clock In</button>
+      <button type="button" class="btn btn-secondary btn-xl" id="btn-clock-out">Clock Out</button>
+    </div>
+
+    <a class="admin-link" href="{{ url_for('admin_login') }}">Admin Login</a>
+
+    <section class="home-timeline" aria-label="Today's attendance timeline">
+      <h2 class="timeline-title">Today</h2>
+      <ul id="home-timeline" class="timeline-list">
+        <li class="timeline-empty">No activity yet today.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<!-- Camera capture modal -->
+<div class="modal" id="camera-modal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-panel camera-panel" role="dialog" aria-modal="true" aria-labelledby="camera-title">
+    <header class="modal-header">
+      <h2 id="camera-title">Capture Photo</h2>
+      <button type="button" class="icon-btn" data-close-modal aria-label="Close">&times;</button>
+    </header>
+    <p class="modal-sub" id="camera-subtitle">Take a clear photo to continue.</p>
+
+    <div class="camera-stage">
+      <video id="camera-video" autoplay playsinline muted></video>
+      <canvas id="camera-canvas" hidden></canvas>
+      <img id="camera-preview" class="camera-preview" alt="Captured photo preview" hidden />
+    </div>
+
+    <p class="camera-error" id="camera-error" hidden></p>
+
+    <div class="camera-actions">
+      <button type="button" class="btn btn-primary" id="btn-capture">Capture</button>
+      <button type="button" class="btn btn-ghost" id="btn-retake" hidden>Retake</button>
+      <button type="button" class="btn btn-accent" id="btn-confirm" hidden>Confirm</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Admin Login · {{ restaurant_name }}{% endblock %}
+{% block body_class %}page-login{% endblock %}
+
+{% block content %}
+<div class="login-shell">
+  <div class="login-atmosphere" aria-hidden="true"></div>
+  <form class="login-panel" method="post" action="{{ url_for('admin_login') }}" autocomplete="on">
+    <a class="back-home" href="{{ url_for('home') }}">← Back to clock</a>
+    <p class="brand-mark brand-mark-sm">{{ restaurant_name }}</p>
+    <h1 class="login-title">Admin Login</h1>
+    <p class="login-sub">Manage employees, attendance, and reports.</p>
+
+    {% if error %}
+      <div class="alert alert-error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <label class="field-label" for="username">Username</label>
+    <input class="input-lg" type="text" id="username" name="username" required autofocus />
+
+    <label class="field-label" for="password">Password</label>
+    <input class="input-lg" type="password" id="password" name="password" required />
+
+    <button type="submit" class="btn btn-primary btn-xl btn-block">Sign In</button>
+  </form>
+</div>
+{% endblock %}

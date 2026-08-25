@@ -1,0 +1,12 @@
+<nav class="admin-nav" aria-label="Admin">
+  <a class="nav-brand" href="{{ url_for('dashboard') }}">{{ restaurant_name }}</a>
+  <div class="nav-links">
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('employees_page') }}">Employees</a>
+    <a href="{{ url_for('attendance_page') }}">Attendance</a>
+    <a href="{{ url_for('reports_page') }}">Reports</a>
+    <a href="{{ url_for('settings_page') }}">Settings</a>
+    <a href="{{ url_for('home') }}">Clock</a>
+    <a class="nav-logout" href="{{ url_for('admin_logout') }}">Logout</a>
+  </div>
+</nav>

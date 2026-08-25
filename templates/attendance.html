@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Attendance · {{ restaurant_name }}{% endblock %}
+{% block body_class %}page-admin{% endblock %}
+
+{% block content %}
+{% include "partials/admin_nav.html" %}
+
+<main class="admin-main">
+  <header class="admin-header">
+    <div>
+      <h1 class="admin-title">Attendance</h1>
+      <p class="admin-sub">Review, filter, and correct daily records.</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-secondary" id="btn-export-filtered">Download Excel</button>
+      <button type="button" class="btn btn-ghost" onclick="window.print()">Print</button>
+    </div>
+  </header>
+
+  <form class="filter-bar panel" id="filter-form" method="get">
+    <div class="filter-grid">
+      <div>
+        <label class="field-label" for="filter-date">Date</label>
+        <input class="input-lg" type="date" id="filter-date" name="date" value="{{ filters.date }}" />
+      </div>
+      <div>
+        <label class="field-label" for="filter-month">Month</label>
+        <input class="input-lg" type="month" id="filter-month" name="month" value="{{ filters.month }}" />
+      </div>
+      <div>
+        <label class="field-label" for="filter-employee">Employee</label>
+        <select class="select-lg" id="filter-employee" name="employee">
+          <option value="">All</option>
+          {% for emp in employees %}
+            <option value="{{ emp.name }}" {% if filters.employee == emp.name %}selected{% endif %}>{{ emp.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="filter-status">Status</label>
+        <select class="select-lg" id="filter-status" name="status">
+          <option value="">All</option>
+          {% for s in ['Present', 'Working', 'Late', 'Edited'] %}
+            <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="filter-search">Search</label>
+        <input class="input-lg" type="search" id="filter-search" name="search" placeholder="Name, remarks…" value="{{ filters.search }}" />
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">Apply Filters</button>
+      <a class="btn btn-ghost" href="{{ url_for('attendance_page') }}">Reset</a>
+    </div>
+  </form>
+
+  <div class="panel table-wrap print-area">
+    <table class="data-table" id="attendance-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Employee</th>
+          <th>Clock In</th>
+          <th>Clock Out</th>
+          <th>Hours</th>
+          <th>Status</th>
+          <th>Photo</th>
+          <th class="no-print">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.date }}</td>
+            <td>
+              {{ row.employee }}
+              {% if row.manual_edit %}<span class="badge badge-edited">Edited</span>{% endif %}
+            </td>
+            <td>{{ row.clock_in or '—' }}</td>
+            <td>{{ row.clock_out or '—' }}</td>
+            <td>{{ row.working_hours or '—' }}</td>
+            <td><span class="badge badge-status">{{ row.status }}</span></td>
+            <td class="photo-cell">
+              {% if row.clock_in_photo %}
+                <button type="button" class="btn btn-sm btn-ghost btn-view-photo"
+                  data-src="/{{ row.clock_in_photo }}" data-label="Clock In · {{ row.employee }}">In</button>
+              {% endif %}
+              {% if row.clock_out_photo %}
+                <button type="button" class="btn btn-sm btn-ghost btn-view-photo"
+                  data-src="/{{ row.clock_out_photo }}" data-label="Clock Out · {{ row.employee }}">Out</button>
+              {% endif %}
+              {% if not row.clock_in_photo and not row.clock_out_photo %}—{% endif %}
+            </td>
+            <td class="row-actions no-print">
+              <button type="button" class="btn btn-sm btn-ghost btn-edit-attendance"
+                data-date="{{ row.date }}"
+                data-employee="{{ row.employee }}"
+                data-clock-in="{{ row.clock_in or '' }}"
+                data-clock-out="{{ row.clock_out or '' }}"
+                data-remarks="{{ row.remarks or '' }}">Edit</button>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="muted">No attendance records match these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<!-- Edit modal -->
+<div class="modal" id="edit-modal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-panel" role="dialog" aria-modal="true">
+    <header class="modal-header">
+      <h2>Edit Attendance</h2>
+      <button type="button" class="icon-btn" data-close-modal aria-label="Close">&times;</button>
+    </header>
+    <form id="edit-form">
+      <input type="hidden" id="edit-date" />
+      <input type="hidden" id="edit-employee" />
+      <p class="modal-sub" id="edit-subtitle"></p>
+
+      <label class="field-label" for="edit-clock-in">Clock In (HH:MM:SS)</label>
+      <input class="input-lg" id="edit-clock-in" placeholder="09:00:00" />
+
+      <label class="field-label" for="edit-clock-out">Clock Out (HH:MM:SS)</label>
+      <input class="input-lg" id="edit-clock-out" placeholder="18:00:00" />
+
+      <label class="field-label" for="edit-remarks">Remarks / Reason</label>
+      <textarea class="input-lg" id="edit-remarks" rows="3" placeholder="Reason for correction"></textarea>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Correction</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Photo viewer -->
+<div class="modal" id="photo-modal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-panel photo-panel" role="dialog" aria-modal="true">
+    <header class="modal-header">
+      <h2 id="photo-modal-title">Photo</h2>
+      <button type="button" class="icon-btn" data-close-modal aria-label="Close">&times;</button>
+    </header>
+    <img id="photo-modal-img" alt="Attendance photo" />
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/attendance.js') }}"></script>
+{% endblock %}
